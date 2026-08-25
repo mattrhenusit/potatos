@@ -1,0 +1,1337 @@
+```html
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🥔 Wielka Próba Ziemniaka</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background:
+        radial-gradient(circle at top, #8f6b3b 0%, #4d351d 45%, #21170d 100%);
+    color: white;
+    overflow-x: hidden;
+}
+
+#app {
+    width: 100%;
+    max-width: 900px;
+    margin: auto;
+    padding: 25px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+header h1 {
+    font-size: clamp(30px, 6vw, 55px);
+    margin: 10px 0;
+    text-shadow: 4px 4px 0 #000;
+}
+
+.subtitle {
+    color: #ffd76a;
+    font-size: 18px;
+}
+
+.progress-container {
+    background: #24180e;
+    border: 3px solid #8b632d;
+    border-radius: 20px;
+    height: 25px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+#progress {
+    height: 100%;
+    width: 20%;
+    background: linear-gradient(90deg, #d89424, #ffd76a);
+    transition: width .5s;
+}
+
+.card {
+    background: rgba(0, 0, 0, .82);
+    border: 3px solid #a87532;
+    border-radius: 25px;
+    padding: 30px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    text-align: center;
+}
+
+.game-title {
+    font-size: 32px;
+    margin-top: 0;
+}
+
+.game-description {
+    color: #ddd;
+    font-size: 17px;
+    margin-bottom: 20px;
+}
+
+button {
+    border: 0;
+    border-radius: 12px;
+    padding: 14px 25px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    background: #f4b942;
+    color: #281706;
+    transition: transform .15s, background .15s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    background: #ffd76a;
+}
+
+.stats {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin: 15px 0;
+    font-size: 19px;
+}
+
+.message {
+    min-height: 30px;
+    margin: 15px 0;
+    font-weight: bold;
+}
+
+.success {
+    color: #72ff72;
+}
+
+.error {
+    color: #ff6969;
+}
+
+/* =========================================
+   GRA 1 — ŁAP ZIEMNIAKA
+========================================= */
+
+#catchArea {
+    position: relative;
+    height: 380px;
+    background: #332315;
+    border: 3px solid #75502a;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#movingPotato {
+    position: absolute;
+    font-size: 65px;
+    cursor: pointer;
+    user-select: none;
+    transition: left .15s, top .15s;
+}
+
+/* =========================================
+   GRA 2 — TARCZA
+========================================= */
+
+#targetArea {
+    position: relative;
+    height: 400px;
+    background: #18221b;
+    border: 3px solid #41634b;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.target {
+    position: absolute;
+    font-size: 55px;
+    cursor: pointer;
+    user-select: none;
+}
+
+/* =========================================
+   GRA 3 — PAMIĘĆ
+========================================= */
+
+.memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    max-width: 500px;
+    margin: 25px auto;
+}
+
+.memory-card {
+    height: 90px;
+    border-radius: 15px;
+    border: 3px solid #815b2c;
+    background: #53391e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 42px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.memory-card:hover {
+    transform: scale(1.04);
+}
+
+.memory-card.active {
+    background: #d99b36;
+}
+
+.memory-card.wrong {
+    background: #a52b2b;
+}
+
+/* =========================================
+   GRA 4 — ZŁY ZIEMNIAK
+========================================= */
+
+.bad-potato-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    max-width: 600px;
+    margin: 25px auto;
+}
+
+.bad-potato {
+    background: #3c2918;
+    border: 2px solid #69491f;
+    border-radius: 15px;
+    font-size: 45px;
+    padding: 15px;
+    cursor: pointer;
+    transition: .15s;
+}
+
+.bad-potato:hover {
+    transform: scale(1.1);
+}
+
+.bad-potato.clicked {
+    opacity: .4;
+    pointer-events: none;
+}
+
+/* =========================================
+   GRA 5 — UCIEKAJ
+========================================= */
+
+#escapeArea {
+    position: relative;
+    height: 420px;
+    background: #151b22;
+    border: 3px solid #425466;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#player {
+    position: absolute;
+    font-size: 55px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    user-select: none;
+}
+
+.enemy {
+    position: absolute;
+    font-size: 50px;
+    user-select: none;
+}
+
+.controls {
+    margin-top: 15px;
+}
+
+.controls button {
+    width: 55px;
+    height: 50px;
+    padding: 0;
+    margin: 3px;
+    font-size: 22px;
+}
+
+/* =========================================
+   FINAŁ
+========================================= */
+
+#final {
+    display: none;
+}
+
+.crown {
+    font-size: 90px;
+    animation: crown 1s infinite alternate;
+}
+
+@keyframes crown {
+    from {
+        transform: rotate(-5deg) scale(1);
+    }
+    to {
+        transform: rotate(5deg) scale(1.15);
+    }
+}
+
+.order {
+    border: 5px dashed #ffd76a;
+    border-radius: 25px;
+    padding: 30px;
+    margin: 25px auto;
+    max-width: 650px;
+    background: rgba(116, 76, 21, .35);
+}
+
+.order h2 {
+    font-size: clamp(30px, 6vw, 50px);
+    color: #ffd76a;
+}
+
+.big-potato {
+    font-size: 100px;
+}
+
+.hidden {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    #app {
+        padding: 12px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    .memory-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .bad-potato-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    #catchArea,
+    #targetArea,
+    #escapeArea {
+        height: 330px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+<header>
+    <h1>🥔 WIELKA PRÓBA ZIEMNIAKA 🥔</h1>
+    <div class="subtitle">
+        Tylko najwybitniejsze ziemniaczane umysły przejdą całość.
+    </div>
+
+    <div class="progress-container">
+        <div id="progress"></div>
+    </div>
+
+    <div id="stageText">Mini-gra 1 / 5</div>
+</header>
+
+
+<!-- =========================================
+     GRA 1
+========================================= -->
+
+<section class="card game" id="game1">
+
+    <h2 class="game-title">🥔 ŁAP UCIEKAJĄCEGO ZIEMNIAKA</h2>
+
+    <p class="game-description">
+        Ziemniak postanowił uciec z gospodarstwa.
+        Kliknij go <strong>10 razy</strong>, zanim skończy się czas!
+    </p>
+
+    <div class="stats">
+        <span>🥔 Złapane: <b id="catchScore">0</b>/10</span>
+        <span>⏱️ Czas: <b id="catchTime">15</b>s</span>
+    </div>
+
+    <div id="catchArea">
+        <div id="movingPotato">🥔</div>
+    </div>
+
+    <div class="message" id="catchMessage"></div>
+
+</section>
+
+
+<!-- =========================================
+     GRA 2
+========================================= -->
+
+<section class="card game hidden" id="game2">
+
+    <h2 class="game-title">🎯 ZIEMNIACZANY STRZELEC</h2>
+
+    <p class="game-description">
+        Traf w <strong>15 ziemniaków</strong>.
+        Uwaga — znikają bardzo szybko!
+    </p>
+
+    <div class="stats">
+        <span>🎯 Trafienia: <b id="targetScore">0</b>/15</span>
+    </div>
+
+    <div id="targetArea"></div>
+
+    <div class="message" id="targetMessage"></div>
+
+</section>
+
+
+<!-- =========================================
+     GRA 3
+========================================= -->
+
+<section class="card game hidden" id="game3">
+
+    <h2 class="game-title">🧠 ZIEMNIACZANA PAMIĘĆ</h2>
+
+    <p class="game-description">
+        Ziemniaki pokażą Ci kolejność.
+        Kliknij je dokładnie w tej samej kolejności!
+    </p>
+
+    <div class="stats">
+        <span>Runda: <b id="memoryRound">1</b>/5</span>
+    </div>
+
+    <div class="memory-grid" id="memoryGrid"></div>
+
+    <div class="message" id="memoryMessage"></div>
+
+    <button id="memoryStart" onclick="startMemory()">
+        🧠 POKAŻ SEKWENCJĘ
+    </button>
+
+</section>
+
+
+<!-- =========================================
+     GRA 4
+========================================= -->
+
+<section class="card game hidden" id="game4">
+
+    <h2 class="game-title">😈 ZNAJDŹ ZŁEGO ZIEMNIAKA</h2>
+
+    <p class="game-description">
+        Jeden ziemniak jest podejrzany.
+        Znajdź go, zanim ziemniaczana policja Cię dopadnie.
+    </p>
+
+    <div class="stats">
+        <span>🔎 Znaleziono: <b id="badScore">0</b>/5</span>
+    </div>
+
+    <div class="bad-potato-grid" id="badPotatoGrid"></div>
+
+    <div class="message" id="badMessage"></div>
+
+</section>
+
+
+<!-- =========================================
+     GRA 5
+========================================= -->
+
+<section class="card game hidden" id="game5">
+
+    <h2 class="game-title">🏃 UCIEKAJ PRZED WIDELCEM!</h2>
+
+    <p class="game-description">
+        Jesteś ziemniakiem. Widły chcą Cię zjeść.
+        Przetrwaj <strong>20 sekund</strong>!
+    </p>
+
+    <div class="stats">
+        <span>❤️ Życie: <b id="health">3</b></span>
+        <span>⏱️ Czas: <b id="escapeTime">20</b>s</span>
+    </div>
+
+    <div id="escapeArea">
+        <div id="player">🥔</div>
+    </div>
+
+    <div class="controls">
+        <button onclick="movePlayer(0,-1)">⬆️</button><br>
+        <button onclick="movePlayer(-1,0)">⬅️</button>
+        <button onclick="movePlayer(0,1)">⬇️</button>
+        <button onclick="movePlayer(1,0)">➡️</button>
+    </div>
+
+    <p>
+        Możesz też używać <strong>strzałek na klawiaturze</strong>.
+    </p>
+
+    <div class="message" id="escapeMessage"></div>
+
+</section>
+
+
+<!-- =========================================
+     FINAŁ
+========================================= -->
+
+<section class="card" id="final">
+
+    <div class="crown">👑</div>
+
+    <h1>GRATULACJE!</h1>
+
+    <p>
+        Przeszedłeś wszystkie pięć prób.
+    </p>
+
+    <div class="order">
+
+        <div class="big-potato">🥔</div>
+
+        <h2>🏅 ORDER ZIEMNIAKA 🏅</h2>
+
+        <p>
+            Niniejszym ogłasza się, że osoba ta osiągnęła
+            najwyższy możliwy poziom ziemniaczanej mocy.
+        </p>
+
+        <h3>
+            🥔 WIELKI ZIEMNIAK PIERWSZEJ KLASY 🥔
+        </h3>
+
+        <p>
+            Odznaczenie przyznano za niezwykłe umiejętności,
+            refleks, pamięć oraz podejrzanie dużą wiedzę
+            o ziemniakach.
+        </p>
+
+    </div>
+
+    <button onclick="location.reload()">
+        🔄 JESZCZE RAZ
+    </button>
+
+</section>
+
+</div>
+
+
+<script>
+
+/* =====================================================
+   SYSTEM PRZECHODZENIA MIĘDZY GRAMI
+===================================================== */
+
+let currentGame = 1;
+
+function updateProgress() {
+
+    document.getElementById("progress").style.width =
+        (currentGame * 20) + "%";
+
+    document.getElementById("stageText").textContent =
+        "Mini-gra " + currentGame + " / 5";
+}
+
+function showGame(number) {
+
+    document.querySelectorAll(".game").forEach(game => {
+        game.classList.add("hidden");
+    });
+
+    document.getElementById("game" + number)
+        .classList.remove("hidden");
+
+    currentGame = number;
+    updateProgress();
+}
+
+function nextGame() {
+
+    if (currentGame < 5) {
+
+        currentGame++;
+
+        showGame(currentGame);
+
+        if (currentGame === 2) startTargetGame();
+        if (currentGame === 3) prepareMemory();
+        if (currentGame === 4) startBadPotato();
+        if (currentGame === 5) startEscape();
+
+    } else {
+
+        finishGame();
+
+    }
+}
+
+function finishGame() {
+
+    document.querySelectorAll(".game").forEach(game => {
+        game.classList.add("hidden");
+    });
+
+    document.getElementById("final").style.display = "block";
+
+    document.getElementById("progress").style.width = "100%";
+    document.getElementById("stageText").textContent =
+        "🏆 UKOŃCZONO!";
+
+    createConfetti();
+}
+
+
+/* =====================================================
+   GRA 1 — ŁAP ZIEMNIAKA
+===================================================== */
+
+let catchScore = 0;
+let catchTime = 15;
+let catchInterval;
+
+const movingPotato =
+    document.getElementById("movingPotato");
+
+const catchArea =
+    document.getElementById("catchArea");
+
+function movePotato() {
+
+    const maxX =
+        catchArea.clientWidth - 80;
+
+    const maxY =
+        catchArea.clientHeight - 80;
+
+    movingPotato.style.left =
+        Math.random() * maxX + "px";
+
+    movingPotato.style.top =
+        Math.random() * maxY + "px";
+}
+
+movingPotato.onclick = function() {
+
+    catchScore++;
+
+    document.getElementById("catchScore")
+        .textContent = catchScore;
+
+    movePotato();
+
+    if (catchScore >= 10) {
+
+        clearInterval(catchInterval);
+
+        document.getElementById("catchMessage")
+            .textContent =
+            "🥔 ZŁAPAŁEŚ GO! Ziemniak jest pod wrażeniem.";
+
+        document.getElementById("catchMessage")
+            .className = "message success";
+
+        setTimeout(nextGame, 1200);
+    }
+};
+
+function startCatchGame() {
+
+    movePotato();
+
+    catchInterval = setInterval(() => {
+
+        catchTime--;
+
+        document.getElementById("catchTime")
+            .textContent = catchTime;
+
+        if (catchTime <= 0 && catchScore < 10) {
+
+            clearInterval(catchInterval);
+
+            catchTime = 15;
+            catchScore = 0;
+
+            document.getElementById("catchTime")
+                .textContent = 15;
+
+            document.getElementById("catchScore")
+                .textContent = 0;
+
+            document.getElementById("catchMessage")
+                .textContent =
+                "💀 Ziemniak uciekł! Spróbuj jeszcze raz.";
+
+            movePotato();
+
+            catchInterval = setInterval(() => {
+
+                catchTime--;
+
+                document.getElementById("catchTime")
+                    .textContent = catchTime;
+
+                if (catchTime <= 0) {
+
+                    clearInterval(catchInterval);
+
+                    catchTime = 15;
+                    catchScore = 0;
+
+                    startCatchGame();
+
+                }
+
+            }, 1000);
+        }
+
+    }, 1000);
+}
+
+
+/* =====================================================
+   GRA 2 — TARCZA
+===================================================== */
+
+let targetScore = 0;
+let targetTimer;
+
+function startTargetGame() {
+
+    targetScore = 0;
+
+    document.getElementById("targetScore")
+        .textContent = 0;
+
+    const area =
+        document.getElementById("targetArea");
+
+    area.innerHTML = "";
+
+    spawnTarget();
+
+    targetTimer = setInterval(() => {
+
+        if (targetScore >= 15) {
+
+            clearInterval(targetTimer);
+            return;
+
+        }
+
+        spawnTarget();
+
+    }, 700);
+}
+
+function spawnTarget() {
+
+    const area =
+        document.getElementById("targetArea");
+
+    area.innerHTML = "";
+
+    const target =
+        document.createElement("div");
+
+    target.className = "target";
+    target.textContent = "🥔";
+
+    const maxX = area.clientWidth - 65;
+    const maxY = area.clientHeight - 65;
+
+    target.style.left =
+        Math.random() * maxX + "px";
+
+    target.style.top =
+        Math.random() * maxY + "px";
+
+    target.onclick = function() {
+
+        targetScore++;
+
+        document.getElementById("targetScore")
+            .textContent = targetScore;
+
+        if (targetScore >= 15) {
+
+            clearInterval(targetTimer);
+
+            document.getElementById("targetMessage")
+                .textContent =
+                "🎯 PERFEKCYJNY STRZAŁ!";
+
+            document.getElementById("targetMessage")
+                .className = "message success";
+
+            setTimeout(nextGame, 1200);
+
+        } else {
+
+            spawnTarget();
+        }
+    };
+
+    area.appendChild(target);
+}
+
+
+/* =====================================================
+   GRA 3 — PAMIĘĆ
+===================================================== */
+
+let memorySequence = [];
+let memoryPlayer = [];
+let memoryRound = 1;
+let memoryLocked = false;
+
+function prepareMemory() {
+
+    memoryRound = 1;
+
+    document.getElementById("memoryRound")
+        .textContent = memoryRound;
+
+    createMemoryGrid();
+}
+
+function createMemoryGrid() {
+
+    const grid =
+        document.getElementById("memoryGrid");
+
+    grid.innerHTML = "";
+
+    for (let i = 0; i < 12; i++) {
+
+        const card =
+            document.createElement("div");
+
+        card.className = "memory-card";
+        card.textContent = "❓";
+        card.dataset.index = i;
+
+        card.onclick = () => memoryClick(i, card);
+
+        grid.appendChild(card);
+    }
+}
+
+function startMemory() {
+
+    if (memoryLocked) return;
+
+    memorySequence = [];
+    memoryPlayer = [];
+    memoryLocked = true;
+
+    const cards =
+        document.querySelectorAll(".memory-card");
+
+    const length = memoryRound + 2;
+
+    for (let i = 0; i < length; i++) {
+
+        memorySequence.push(
+            Math.floor(Math.random() * 12)
+        );
+    }
+
+    document.getElementById("memoryMessage")
+        .textContent = "👀 ZAPAMIĘTAJ!";
+
+    showSequence(cards);
+}
+
+function showSequence(cards) {
+
+    cards.forEach(card => {
+        card.textContent = "❓";
+        card.classList.remove("active");
+    });
+
+    let index = 0;
+
+    const interval = setInterval(() => {
+
+        if (index >= memorySequence.length) {
+
+            clearInterval(interval);
+
+            setTimeout(() => {
+
+                cards.forEach(card => {
+                    card.classList.remove("active");
+                    card.textContent = "🥔";
+                });
+
+                memoryLocked = false;
+
+            }, 400);
+
+            return;
+        }
+
+        const card =
+            cards[memorySequence[index]];
+
+        card.classList.add("active");
+
+        setTimeout(() => {
+            card.classList.remove("active");
+        }, 350);
+
+        index++;
+
+    }, 500);
+}
+
+function memoryClick(index, card) {
+
+    if (memoryLocked) return;
+
+    const expected =
+        memorySequence[memoryPlayer.length];
+
+    if (index !== expected) {
+
+        card.classList.add("wrong");
+
+        document.getElementById("memoryMessage")
+            .textContent =
+            "❌ ŹLE! Ziemniaczana pamięć zawiodła.";
+
+        memoryLocked = true;
+
+        setTimeout(() => {
+            prepareMemory();
+            memoryLocked = false;
+        }, 1000);
+
+        return;
+    }
+
+    card.classList.add("active");
+
+    memoryPlayer.push(index);
+
+    if (memoryPlayer.length === memorySequence.length) {
+
+        memoryLocked = true;
+
+        if (memoryRound >= 5) {
+
+            document.getElementById("memoryMessage")
+                .textContent =
+                "🧠 GENIUSZ! Pamięć ziemniaka jest z Tobą.";
+
+            setTimeout(nextGame, 1200);
+
+        } else {
+
+            memoryRound++;
+
+            document.getElementById("memoryRound")
+                .textContent = memoryRound;
+
+            document.getElementById("memoryMessage")
+                .textContent =
+                "✅ Dobrze! Kolejna runda...";
+
+            setTimeout(() => {
+
+                memoryLocked = false;
+                startMemory();
+
+            }, 1000);
+        }
+    }
+}
+
+
+/* =====================================================
+   GRA 4 — ZŁY ZIEMNIAK
+===================================================== */
+
+let badScore = 0;
+
+function startBadPotato() {
+
+    badScore = 0;
+
+    document.getElementById("badScore")
+        .textContent = 0;
+
+    createBadRound();
+}
+
+function createBadRound() {
+
+    const grid =
+        document.getElementById("badPotatoGrid");
+
+    grid.innerHTML = "";
+
+    const badIndex =
+        Math.floor(Math.random() * 15);
+
+    for (let i = 0; i < 15; i++) {
+
+        const potato =
+            document.createElement("div");
+
+        potato.className = "bad-potato";
+
+        if (i === badIndex) {
+            potato.textContent = "😈";
+            potato.dataset.bad = "true";
+        } else {
+            potato.textContent = "🥔";
+        }
+
+        potato.onclick = function() {
+
+            if (this.dataset.bad === "true") {
+
+                badScore++;
+
+                document.getElementById("badScore")
+                    .textContent = badScore;
+
+                if (badScore >= 5) {
+
+                    document.getElementById("badMessage")
+                        .textContent =
+                        "😎 WYKRYŁEŚ WSZYSTKICH ZŁOCZYŃCÓW!";
+
+                    document.getElementById("badMessage")
+                        .className = "message success";
+
+                    setTimeout(nextGame, 1200);
+
+                } else {
+
+                    createBadRound();
+                }
+
+            } else {
+
+                document.getElementById("badMessage")
+                    .textContent =
+                    "💀 To był normalny ziemniak!";
+
+                document.getElementById("badMessage")
+                    .className = "message error";
+
+                this.classList.add("clicked");
+            }
+        };
+
+        grid.appendChild(potato);
+    }
+}
+
+
+/* =====================================================
+   GRA 5 — UCIEKAJ PRZED WIDELCEM
+===================================================== */
+
+let playerX = 50;
+let playerY = 50;
+let health = 3;
+let escapeTime = 20;
+let escapeTimer;
+let enemyTimer;
+let enemies = [];
+
+const escapeArea =
+    document.getElementById("escapeArea");
+
+const player =
+    document.getElementById("player");
+
+function startEscape() {
+
+    playerX = 50;
+    playerY = 50;
+    health = 3;
+    escapeTime = 20;
+    enemies = [];
+
+    document.getElementById("health")
+        .textContent = health;
+
+    document.getElementById("escapeTime")
+        .textContent = escapeTime;
+
+    escapeArea
+        .querySelectorAll(".enemy")
+        .forEach(e => e.remove());
+
+    updatePlayer();
+
+    clearInterval(escapeTimer);
+    clearInterval(enemyTimer);
+
+    enemyTimer = setInterval(createEnemy, 1000);
+
+    escapeTimer = setInterval(() => {
+
+        escapeTime--;
+
+        document.getElementById("escapeTime")
+            .textContent = escapeTime;
+
+        if (escapeTime <= 0) {
+
+            clearInterval(escapeTimer);
+            clearInterval(enemyTimer);
+
+            document.getElementById("escapeMessage")
+                .textContent =
+                "🏆 PRZETRWAŁEŚ! Jesteś prawdziwym ziemniakiem.";
+
+            document.getElementById("escapeMessage")
+                .className = "message success";
+
+            setTimeout(nextGame, 1200);
+        }
+
+    }, 1000);
+}
+
+function movePlayer(dx, dy) {
+
+    playerX += dx * 5;
+    playerY += dy * 5;
+
+    playerX = Math.max(5, Math.min(95, playerX));
+    playerY = Math.max(5, Math.min(95, playerY));
+
+    updatePlayer();
+}
+
+function updatePlayer() {
+
+    player.style.left = playerX + "%";
+    player.style.top = playerY + "%";
+}
+
+document.addEventListener("keydown", function(event) {
+
+    if (currentGame !== 5) return;
+
+    if (event.key === "ArrowUp") {
+        movePlayer(0, -1);
+    }
+
+    if (event.key === "ArrowDown") {
+        movePlayer(0, 1);
+    }
+
+    if (event.key === "ArrowLeft") {
+        movePlayer(-1, 0);
+    }
+
+    if (event.key === "ArrowRight") {
+        movePlayer(1, 0);
+    }
+});
+
+function createEnemy() {
+
+    const enemy =
+        document.createElement("div");
+
+    enemy.className = "enemy";
+    enemy.textContent = "🍴";
+
+    enemy.style.left =
+        Math.random() * 90 + "%";
+
+    enemy.style.top =
+        Math.random() * 90 + "%";
+
+    escapeArea.appendChild(enemy);
+
+    enemies.push(enemy);
+
+    let life = 0;
+
+    const chase = setInterval(() => {
+
+        if (!enemy.isConnected) {
+            clearInterval(chase);
+            return;
+        }
+
+        life++;
+
+        const enemyRect =
+            enemy.getBoundingClientRect();
+
+        const playerRect =
+            player.getBoundingClientRect();
+
+        const dx =
+            playerRect.left - enemyRect.left;
+
+        const dy =
+            playerRect.top - enemyRect.top;
+
+        const distance =
+            Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < 55) {
+
+            health--;
+
+            document.getElementById("health")
+                .textContent = health;
+
+            enemy.remove();
+
+            clearInterval(chase);
+
+            if (health <= 0) {
+
+                clearInterval(escapeTimer);
+                clearInterval(enemyTimer);
+
+                document.getElementById("escapeMessage")
+                    .textContent =
+                    "🍴 WIDELCE CIĘ DOPADŁY! Próbujemy ponownie...";
+
+                setTimeout(startEscape, 1200);
+            }
+
+            return;
+        }
+
+        let x =
+            parseFloat(enemy.style.left);
+
+        let y =
+            parseFloat(enemy.style.top);
+
+        const speed = .35;
+
+        if (Math.abs(dx) > 5) {
+            x += dx > 0 ? speed : -speed;
+        }
+
+        if (Math.abs(dy) > 5) {
+            y += dy > 0 ? speed : -speed;
+        }
+
+        enemy.style.left = x + "%";
+        enemy.style.top = y + "%";
+
+        if (life > 1200) {
+            enemy.remove();
+            clearInterval(chase);
+        }
+
+    }, 30);
+}
+
+
+/* =====================================================
+   KONFETTI
+===================================================== */
+
+function createConfetti() {
+
+    const symbols =
+        ["🥔", "🎉", "👑", "✨", "🏆"];
+
+    for (let i = 0; i < 80; i++) {
+
+        const confetti =
+            document.createElement("div");
+
+        confetti.textContent =
+            symbols[Math.floor(
+                Math.random() * symbols.length
+            )];
+
+        confetti.style.position = "fixed";
+        confetti.style.left =
+            Math.random() * 100 + "vw";
+
+        confetti.style.top = "-50px";
+
+        confetti.style.fontSize =
+            (20 + Math.random() * 30) + "px";
+
+        confetti.style.zIndex = "9999";
+        confetti.style.pointerEvents = "none";
+
+        document.body.appendChild(confetti);
+
+        const duration =
+            2000 + Math.random() * 3000;
+
+        confetti.animate(
+            [
+                {
+                    transform: "translateY(0) rotate(0deg)"
+                },
+                {
+                    transform:
+                        `translateY(110vh) rotate(${Math.random() * 1000}deg)`
+                }
+            ],
+            {
+                duration: duration,
+                easing: "linear"
+            }
+        );
+
+        setTimeout(() => {
+            confetti.remove();
+        }, duration);
+    }
+}
+
+
+/* =====================================================
+   START
+===================================================== */
+
+updateProgress();
+startCatchGame();
+
+</script>
+
+</body>
+</html>
+```
